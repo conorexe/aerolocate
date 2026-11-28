@@ -549,9 +549,17 @@ reduction is a number in the output.
   explicitly, with `--offline` to forbid all of it and `--no-map-tiles` for the UI.
 - **Responsible-use notice on every run**, in the CLI banner, the HTML report header and the
   JSON output. Not suppressible.
-- Following doppler-locate's example, the repository ships a pre-commit hook that blocks
-  coordinates, home-directory paths and e-mail addresses from entering git history — because
-  the natural artifacts of this tool are precise coordinates of real places.
+- **Analysis artifacts are kept out of git**, because the natural output of this tool is
+  precise coordinates of real places. `.gitignore` excludes `evidence.json`, `report.html`,
+  `truth.json`, `*.npz` and the whole `/out/` tree; `.gitattributes` marks the first two
+  `-diff` so that if one is ever committed deliberately it has to be reviewed rather than
+  skimmed.
+- **Not implemented:** doppler-locate goes further and ships pre-commit and pre-push hooks
+  that scan for coordinate pairs, home-directory paths and e-mail addresses — including in
+  the text of screenshots, read with tesseract — and refuse the commit. That is the right
+  model for a repository like this and is the obvious next hardening step; AeroLocate relies
+  on ignore rules alone today, which catch whole files but not a coordinate pasted into a
+  tracked one.
 
 ---
 
