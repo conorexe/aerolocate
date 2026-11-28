@@ -69,7 +69,7 @@ class HourlyWeather:
 
 
 def _day(t: float) -> str:
-    return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%d")
+    return dt.datetime.fromtimestamp(t, dt.UTC).strftime("%Y-%m-%d")
 
 
 def _parse_block(block: dict, lat: float, lon: float) -> HourlyWeather:

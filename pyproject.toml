@@ -89,6 +89,14 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+# Do not let ignore rules hide source from the linter.
+#
+# Ruff honours .gitignore by default. A `data/` rule meant for a downloads directory also
+# matched src/aerolocate/data/, so the linter silently skipped that entire package and
+# reported "All checks passed" while eight violations sat in it — which CI then found on the
+# first push, after the ignore rule was anchored. Nothing legitimately ignored lives under
+# src/ or tests/, so there is no reason to consult .gitignore when walking them.
+respect-gitignore = false
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]

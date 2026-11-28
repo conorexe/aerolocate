@@ -87,8 +87,8 @@ def covers(lat: float, lon: float) -> list[str]:
 
 
 def _hours(t0: float, t1: float):
-    t = dt.datetime.fromtimestamp(t0, dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
-    end = dt.datetime.fromtimestamp(t1, dt.timezone.utc)
+    t = dt.datetime.fromtimestamp(t0, dt.UTC).replace(minute=0, second=0, microsecond=0)
+    end = dt.datetime.fromtimestamp(t1, dt.UTC)
     while t <= end:
         yield t
         t += dt.timedelta(hours=1)
@@ -144,7 +144,7 @@ def _granule_start(key: str) -> float | None:
                 doy = int(digits[4:7])
                 hh, mm, ss = int(digits[7:9]), int(digits[9:11]), int(digits[11:13])
                 tenths = int(digits[13]) if len(digits) > 13 else 0
-                base = dt.datetime(year, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(days=doy - 1)
+                base = dt.datetime(year, 1, 1, tzinfo=dt.UTC) + dt.timedelta(days=doy - 1)
                 return (base + dt.timedelta(hours=hh, minutes=mm, seconds=ss + tenths / 10)).timestamp()
             except (ValueError, IndexError):
                 return None

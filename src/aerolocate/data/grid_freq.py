@@ -53,11 +53,11 @@ class Grid:
 
 
 def _iso(t: float) -> str:
-    return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.datetime.fromtimestamp(t, dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _day(t: float) -> str:
-    return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%d")
+    return dt.datetime.fromtimestamp(t, dt.UTC).strftime("%Y-%m-%d")
 
 
 def _get(url: str, ctx: RunContext, params: dict | None = None) -> requests.Response:
@@ -99,7 +99,7 @@ def _fetch_neso(t0: float, t1: float, ctx: RunContext):
     ).json()
     resources = (meta.get("result") or {}).get("resources") or []
     want_months = {
-        dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m")
+        dt.datetime.fromtimestamp(t, dt.UTC).strftime("%Y-%m")
         for t in (t0, t1, (t0 + t1) / 2)
     }
     chosen = [
@@ -236,7 +236,7 @@ def _parse_csv_series(text: str, t0: float | None = None, t1: float | None = Non
             stamp = str(row[ti]).strip().replace("Z", "+00:00")
             d = dt.datetime.fromisoformat(stamp)
             if d.tzinfo is None:
-                d = d.replace(tzinfo=dt.timezone.utc)
+                d = d.replace(tzinfo=dt.UTC)
             val = float(row[fi])
         except (ValueError, IndexError, TypeError):
             continue
