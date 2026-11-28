@@ -174,6 +174,23 @@ p = 0"** for one unverified EXIF GPS tag with nothing corroborating it, because
 notice in the page, and the **bind guard** — a non-loopback bind is refused for every one of
 `0.0.0.0`, a LAN address and `::`, while all three loopback forms pass.
 
+### Packaging, in CI
+
+The Docker engine is not running on the development machine, so the image was never built
+there. GitHub Actions does build it, and the result is a fact rather than a hope:
+
+| Job | Result |
+|---|---|
+| `docker` — multi-stage build, then `docker run aerolocate:ci doctor` | **passes** |
+| `slow` — the three detector end-to-end tests on Ubuntu | **passes** |
+| `test` — lint, `doctor`, 135 tests on Ubuntu, Windows and macOS | **passes** |
+
+The first CI run **failed**, and usefully. Eight `UP017` lint violations sat in
+`src/aerolocate/data/` and were invisible locally for the same reason the package was nearly
+left out of the first commit: ruff honours `.gitignore`, and a `data/` rule intended for a
+downloads directory also matched the package, so `ruff check src tests` reported "All checks
+passed" while walking past it entirely. `respect-gitignore = false` now prevents that.
+
 ### Test suite
 
 138 tests. The fast suite (135) runs in **2 m 59 s**; the three `slow` detector end-to-end
@@ -237,7 +254,6 @@ Also inherited, and adopted on upstream's measurement rather than ours:
 | OCR regional cues on real signage | needs `tesseract` and real imagery | a real case |
 | Video ENF (rolling shutter and flicker) | implemented, not validated against a known-time video | a video with a known timestamp |
 | Visible-aircraft trajectory matching | implemented as an orientation-invariant rate fit; never matched against ADS-B | a real case |
-| The Docker image | the Docker engine is not running on the development machine, so the image was never built here; the Dockerfile and a `docker run ... doctor` smoke test are in CI | a working Docker daemon |
 
 ---
 
