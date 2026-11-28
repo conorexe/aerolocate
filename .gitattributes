@@ -1,0 +1,53 @@
+# Line-ending policy.
+#
+# The repository already stores LF throughout, but only because this machine happens to have
+# core.autocrlf=true. That is a property of one developer's config, not of the project: a
+# contributor with autocrlf=false and a CRLF editor would commit CRLF blobs and the history
+# would become mixed. These rules make the outcome the same for everyone.
+#
+# `text=auto` means: detect text files, normalise them to LF in the repository, and check them
+# out in the platform's native form. A Windows clone still gets CRLF working copies.
+* text=auto
+
+# Checked out as LF even on Windows, because Linux tooling consumes them verbatim.
+#
+# A stray carriage return is not cosmetic in these files. In `ENV PATH="/app/.venv/bin:$PATH"`
+# the CR becomes part of the variable's value, so every binary lookup fails with a message
+# that does not mention line endings. In a workflow's `run: |` block it reaches the runner's
+# shell the same way. The CI matrix builds on Ubuntu, Windows and macOS, so this would fail on
+# exactly one of them.
+Dockerfile      text eol=lf
+.dockerignore   text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.sh            text eol=lf
+
+# LF everywhere, so a clone on another platform does not show a whole-file diff.
+uv.lock         text eol=lf
+
+# Never normalise these. Line-ending translation inside binary content corrupts it, and the
+# corruption is silent — a test fixture image or audio file would simply stop decoding.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ico   binary
+*.wav   binary
+*.flac  binary
+*.ogg   binary
+*.opus  binary
+*.mp3   binary
+*.m4a   binary
+*.mp4   binary
+*.mov   binary
+*.webm  binary
+*.npz   binary
+*.npy   binary
+*.nc    binary
+*.pdf   binary
+
+# Keep generated analysis artifacts out of diffs if one is ever committed deliberately.
+# They are coordinates of real places, so they should be reviewed, not skimmed.
+evidence.json   -diff
+report.html     -diff
