@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check src tests
+      - name: Doctor
+        run: uv run aerolocate doctor
+      # The fast suite is offline by construction: every test runs on synthetic data with a
+      # known answer, so CI never touches adsb.lol, GOES or any other archive.
+      - name: Tests
+        run: uv run pytest -q -m "not slow and not network and not bigdata and not media"
+
+  slow:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Slow synthetic tests (detector end to end)
+        run: uv run pytest -q -m "slow and not network and not bigdata and not media"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: aerolocate:ci
+      - name: Smoke test
+        run: docker run --rm aerolocate:ci doctor

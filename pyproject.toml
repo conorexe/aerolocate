@@ -1,0 +1,94 @@
+[project]
+name = "aerolocate"
+version = "0.1.0"
+description = "Multi-modal geolocation and chronolocation of photos, video and audio from physical signals: aircraft Doppler curves, mains hum, shadows, thunder and more"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["geolocation", "chronolocation", "osint", "doppler", "ads-b", "enf", "forensics", "acoustics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+
+dependencies = [
+    # core numerics
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "polars>=1.17",
+    "pandas>=2.2",
+    # the validated Doppler + ADS-B pipeline, reused as a library (MIT)
+    "dopplertrack>=0.3.0",
+    # media
+    "soundfile>=0.12",
+    "opencv-python-headless>=4.10",
+    "pillow>=10.4",
+    "imageio-ffmpeg>=0.5",          # guarantees an ffmpeg binary; a system ffmpeg is preferred
+    "yt-dlp>=2024.8.6",
+    # data sources
+    "requests>=2.32",
+    # reporting
+    "matplotlib>=3.9",
+    "jinja2>=3.1",
+    # web UI
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+fast = ["numba>=0.60"]                      # JIT for the hot emission-time loops
+celestial = ["skyfield>=1.49"]              # moon / planet ephemeris
+ocr = ["pytesseract>=0.3.13"]               # needs a system tesseract binary
+grib = ["eccodes>=2.38"]                    # GFS winds aloft (GRIB2 decoding)
+all = [
+    "numba>=0.60",
+    "skyfield>=1.49",
+    "pytesseract>=0.3.13",
+    "eccodes>=2.38",
+]
+
+[project.scripts]
+aerolocate = "aerolocate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/conorfarrell/aerolocate"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aerolocate"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "ruff>=0.7",
+    # starlette's TestClient needs this; it is what lets the web interface be tested in CI
+    # rather than only by hand.
+    "httpx2>=0.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: needs the internet",
+    "slow: takes more than a few seconds",
+    "bigdata: needs a multi-GB download (ADS-B day archives)",
+    "media: needs third-party media not shipped with the repo",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["E501", "B008"]

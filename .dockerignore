@@ -1,0 +1,16 @@
+.git
+.venv
+out
+data
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+htmlcov
+.coverage
+docs/results
+*.npz
+*.wav
+evidence.json
+report.html
+truth.json

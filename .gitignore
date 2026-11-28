@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+/out/
+# Anchored: a bare `data/` also matches src/aerolocate/data/, which silently excluded
+# the whole data-source package from the first commit.
+/data/
+/media/
+# analysis outputs: these contain precise coordinates of real places
+*.npz
+evidence.json
+report.html
+truth.json
