@@ -56,7 +56,8 @@ all = [
 aerolocate = "aerolocate.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/conorfarrell/aerolocate"
+Homepage = "https://github.com/conorexe/aerolocate"
+Issues = "https://github.com/conorexe/aerolocate/issues"
 
 [build-system]
 requires = ["hatchling"]
